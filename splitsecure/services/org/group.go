@@ -67,7 +67,7 @@ func (r *groupResource) Configure(_ context.Context, req resource.ConfigureReque
 func (r *groupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		Description: "Locally-managed principal group in the provider-configured organization. " +
-			"SCIM- and system-managed groups cannot be managed by this resource.\n\n" +
+			"SCIM-managed groups cannot be managed by this resource.\n\n" +
 			"Choosing a resource: this resource owns the member set only when members is set, and then removes members not listed. " +
 			"Leave members unset to manage the group itself and add members one by one with splitsecure_group_member. " +
 			"Never set members and use splitsecure_group_member on the same group.",
@@ -94,7 +94,7 @@ func (r *groupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 			},
 			"source": schema.StringAttribute{
 				Computed:      true,
-				Description:   `Where the group is managed from: "local", "scim", or "system". Always "local" for Terraform-managed groups.`,
+				Description:   `Where the group is managed from: "local" or "scim". Always "local" for Terraform-managed groups.`,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 		},
@@ -349,7 +349,7 @@ func (r *groupResource) fetchLocalGroup(ctx context.Context, groupS2R string, di
 		diags.AddError(
 			"Group is not locally managed",
 			fmt.Sprintf("%s has source %s; only locally-managed groups can be managed by Terraform. "+
-				"SCIM groups are owned by the identity provider, and the system Everyone group is implicit.",
+				"SCIM groups are owned by the identity provider.",
 				g.GetGroupS2R(), g.GetSource()),
 		)
 

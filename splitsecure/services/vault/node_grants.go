@@ -84,7 +84,7 @@ func (r *nodeGrantsResource) Schema(_ context.Context, _ resource.SchemaRequest,
 		Description: "Authoritative set of direct grants on one vault folder or record. Applying it makes the node's direct grants equal the grant blocks: " +
 			"missing grants are added, tiers are changed, and every other direct grant is removed. " +
 			"The grant of the service account Terraform signs in as is kept, and grants inherited from parent folders are not touched. " +
-			"A group grant that gives Terraform its own access is removed unless a grant block declares it. " +
+			"A group or org-wide grant that gives Terraform its own access is removed unless a grant block declares it. " +
 			"A grant block for the service account Terraform signs in as must have the edit tier. " +
 			"Destroying it removes the declared grants only. Import with vault_id/node_id.\n\n" +
 			"Choosing a resource: this resource owns every direct grant on the node. " +
@@ -116,7 +116,7 @@ func (r *nodeGrantsResource) Schema(_ context.Context, _ resource.SchemaRequest,
 					Attributes: map[string]schema.Attribute{
 						"grantee": schema.StringAttribute{
 							Required:    true,
-							Description: "Full s2r of the principal, service account or group.",
+							Description: "Full s2r of the principal, service account or group, or the org s2r for an org-wide grant (everyone_grantee_s2r of splitsecure_organization).",
 							Validators:  []validator.String{stringvalidator.LengthAtLeast(1)},
 						},
 						"tier": schema.StringAttribute{

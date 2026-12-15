@@ -55,7 +55,7 @@ func (r *groupMemberResource) Schema(_ context.Context, _ resource.SchemaRequest
 	forceNew := []planmodifier.String{stringplanmodifier.RequiresReplace()}
 
 	resp.Schema = schema.Schema{
-		Description: "One member of a locally-managed group. Import with group_s2r/member, where both are full s2rs. SCIM and system groups are refused.\n\n" +
+		Description: "One member of a locally-managed group. Import with group_s2r/member, where both are full s2rs. SCIM groups are refused.\n\n" +
 			"Choosing a resource: this resource is additive. It adds and removes only its own member and leaves every other member alone. " +
 			"Use the members attribute of splitsecure_group instead to own the whole member set. " +
 			"Never use both on the same group.",

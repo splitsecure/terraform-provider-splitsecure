@@ -395,8 +395,8 @@ func TestFetchLocalGroup(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name:    "system group is rejected",
-			group:   &orgsvcv1.Group{GroupS2R: groupS2R, Source: orgsvcv1.GroupSource_GROUP_SOURCE_SYSTEM},
+			name:    "unknown source is rejected",
+			group:   &orgsvcv1.Group{GroupS2R: groupS2R, Source: orgsvcv1.GroupSource(3)},
 			wantErr: true,
 		},
 		{
@@ -972,16 +972,24 @@ func TestGroupUpdate_FirstAuthoritativeApplyRemovesLiveMembersTheConfigOmits(t *
 	}
 }
 
-func TestGroupDataSource_FindByName_SkipsSystemGroupsUnlessSourceNamesThem(t *testing.T) {
+// A leftover group with a source the provider cannot decode (such as the retired system Everyone group)
+// must not make a name lookup ambiguous, and must never be returned.
+func TestGroupDataSource_FindByName_SkipsUnknownSources(t *testing.T) {
 	t.Parallel()
 
 	d := namedGroups([]*orgsvcv1.Group{
-		grp("everyone", "Everyone", orgsvcv1.GroupSource_GROUP_SOURCE_SYSTEM),
+		grp("everyone", "Everyone", orgsvcv1.GroupSource(3)),
 		grp("g1", "Everyone", orgsvcv1.GroupSource_GROUP_SOURCE_LOCAL),
 	})
 
 	got, err := d.findByName(context.Background(), "Everyone", "")
 	if err != nil || got.GetGroupS2R() != "g1" {
 		t.Errorf("got %v, err %v, want the local group", got, err)
+	}
+
+	only := namedGroups([]*orgsvcv1.Group{grp("everyone", "Everyone", orgsvcv1.GroupSource(3))})
+	got, err = only.findByName(context.Background(), "Everyone", "")
+	if !errors.Is(err, errGroupNotFound) {
+		t.Errorf("got %v, err %v, want not found", got, err)
 	}
 }

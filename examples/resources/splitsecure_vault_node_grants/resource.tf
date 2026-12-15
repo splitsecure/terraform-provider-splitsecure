@@ -25,7 +25,7 @@ resource "splitsecure_vault_node_grants" "aws" {
   }
 
   grant {
-    grantee = data.splitsecure_organization.current.everyone_group_s2r
+    grantee = data.splitsecure_organization.current.everyone_grantee_s2r
     tier    = "view"
   }
 }
