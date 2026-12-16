@@ -3,13 +3,13 @@
 page_title: "splitsecure_group Resource - SplitSecure"
 subcategory: ""
 description: |-
-  Locally-managed principal group in the provider-configured organization. SCIM- and system-managed groups cannot be managed by this resource.
+  Locally-managed principal group in the provider-configured organization. SCIM-managed groups cannot be managed by this resource.
   Choosing a resource: this resource owns the member set only when members is set, and then removes members not listed. Leave members unset to manage the group itself and add members one by one with splitsecure_group_member. Never set members and use splitsecure_group_member on the same group.
 ---
 
 # splitsecure_group (Resource)
 
-Locally-managed principal group in the provider-configured organization. SCIM- and system-managed groups cannot be managed by this resource.
+Locally-managed principal group in the provider-configured organization. SCIM-managed groups cannot be managed by this resource.
 
 Choosing a resource: this resource owns the member set only when members is set, and then removes members not listed. Leave members unset to manage the group itself and add members one by one with splitsecure_group_member. Never set members and use splitsecure_group_member on the same group.
 
@@ -54,4 +54,4 @@ resource "splitsecure_group" "on_call" {
 ### Read-Only
 
 - `group_s2r` (String) Group s2r URI. Stable identifier; also the import ID.
-- `source` (String) Where the group is managed from: "local", "scim", or "system". Always "local" for Terraform-managed groups.
+- `source` (String) Where the group is managed from: "local" or "scim". Always "local" for Terraform-managed groups.

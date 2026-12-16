@@ -81,10 +81,10 @@ func TestGroupMemberCreate_AddsExactlyOneMember(t *testing.T) {
 	}
 }
 
-func TestGroupMemberCreate_RefusesScimAndSystemGroups(t *testing.T) {
+func TestGroupMemberCreate_RefusesNonLocalGroups(t *testing.T) {
 	t.Parallel()
 
-	for name, source := range map[string]orgsvcv1.GroupSource{"scim": orgsvcv1.GroupSource_GROUP_SOURCE_SCIM, "system": orgsvcv1.GroupSource_GROUP_SOURCE_SYSTEM} {
+	for name, source := range map[string]orgsvcv1.GroupSource{"scim": orgsvcv1.GroupSource_GROUP_SOURCE_SCIM, "unknown": orgsvcv1.GroupSource(3)} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 

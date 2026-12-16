@@ -70,7 +70,8 @@ func TestGroupSourceToString(t *testing.T) {
 	}{
 		{name: "local", source: orgsvcv1.GroupSource_GROUP_SOURCE_LOCAL, want: "local"},
 		{name: "scim", source: orgsvcv1.GroupSource_GROUP_SOURCE_SCIM, want: "scim"},
-		{name: "system", source: orgsvcv1.GroupSource_GROUP_SOURCE_SYSTEM, want: "system"},
+		// 3 was the retired system source; the provider no longer knows it.
+		{name: "retired system value returns error", source: orgsvcv1.GroupSource(3), wantError: true},
 		{name: "unspecified returns error", source: orgsvcv1.GroupSource_GROUP_SOURCE_UNSPECIFIED, wantError: true},
 		{name: "out-of-range value returns error", source: orgsvcv1.GroupSource(99), wantError: true},
 	}

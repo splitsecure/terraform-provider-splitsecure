@@ -55,7 +55,7 @@ func (d *groupDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 	resp.Schema = schema.Schema{
 		Description: "Resolves an org group by its group_s2r or by its name. Set exactly one of them. A name lookup errors when no group or more than one group has the name; " +
 			"set source to tell apart groups that share a name. A name is mutable, so prefer group_s2r for a stable key. " +
-			"The system Everyone group is not a regular group; read everyone_group_s2r from the splitsecure_organization data source instead.",
+			"An org-wide (Everyone) grant is not a group: read everyone_grantee_s2r from the splitsecure_organization data source instead.",
 		Attributes: map[string]schema.Attribute{
 			"group_s2r": schema.StringAttribute{
 				Optional:    true,
@@ -75,7 +75,7 @@ func (d *groupDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 			"source": schema.StringAttribute{
 				Optional:    true,
 				Computed:    true,
-				Description: `Where the group is managed: "local", "scim", or "system". Set it to "local" or "scim" to narrow a lookup by name. A lookup by name never returns a system group.`,
+				Description: `Where the group is managed: "local" or "scim". Set it to narrow a lookup by name.`,
 				Validators: []validator.String{
 					stringvalidator.OneOf("local", "scim"),
 					stringvalidator.ConflictsWith(path.MatchRoot("group_s2r")),
@@ -167,14 +167,14 @@ func (d *groupDataSource) findByName(ctx context.Context, name, source string) (
 	return match, nil
 }
 
+// sourceMatches never matches a source the provider cannot decode, so a name lookup skips such a group instead of failing on it.
 func sourceMatches(s orgsvcv1.GroupSource, want string) bool {
-	if want == "" {
-		return s != orgsvcv1.GroupSource_GROUP_SOURCE_SYSTEM
+	got, err := groupSourceToString(s)
+	if err != nil {
+		return false
 	}
 
-	got, err := groupSourceToString(s)
-
-	return err == nil && got == want
+	return want == "" || got == want
 }
 
 // getByS2R resolves a group directly by its stable s2r.
@@ -202,14 +202,13 @@ func (d *groupDataSource) getByS2R(ctx context.Context, groupS2R string, diags *
 	return g
 }
 
+// groupSourceToString decodes local and SCIM only; anything else, including the retired system source, is unknown.
 func groupSourceToString(s orgsvcv1.GroupSource) (string, error) {
-	switch s {
+	switch s { //nolint:exhaustive // the retired system source is deliberately left to default
 	case orgsvcv1.GroupSource_GROUP_SOURCE_LOCAL:
 		return "local", nil
 	case orgsvcv1.GroupSource_GROUP_SOURCE_SCIM:
 		return "scim", nil
-	case orgsvcv1.GroupSource_GROUP_SOURCE_SYSTEM:
-		return "system", nil
 	case orgsvcv1.GroupSource_GROUP_SOURCE_UNSPECIFIED:
 		return "", fmt.Errorf("%w: %s", errUnknownGroupSource, s)
 	default:

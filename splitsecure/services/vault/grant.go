@@ -63,7 +63,7 @@ func (r *grantResource) Configure(_ context.Context, req resource.ConfigureReque
 func (r *grantResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		Description: "Grant of one grantee on a vault folder or record. " +
-			"Import with vault_id/node_id/idp_id/grantee, where grantee is the full s2r of the principal or group. " +
+			"Import with vault_id/node_id/idp_id/grantee, where grantee is the full s2r of the principal, group or org. " +
 			"Leave idp_id empty for a deployment directory grant, as in v/n//s2r:us:user:x.\n\n" +
 			"Choosing a resource: this resource is additive. It adds, changes and removes only its own grant and leaves every other grant on the node alone. " +
 			"Use splitsecure_vault_node_grants instead to own every direct grant on the node. " +
@@ -87,8 +87,9 @@ func (r *grantResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Validators:    []validator.String{stringvalidator.LengthAtLeast(1)},
 			},
 			"grantee": schema.StringAttribute{
-				Required:      true,
-				Description:   "Full s2r of the principal, service account or group to grant to. Changing it replaces the resource.",
+				Required: true,
+				Description: "Full s2r of the principal, service account or group to grant to, " +
+					"or the org s2r for an org-wide grant (everyone_grantee_s2r of splitsecure_organization). Changing it replaces the resource.",
 				PlanModifiers: vaultres.ForceNew(),
 				Validators:    []validator.String{stringvalidator.LengthAtLeast(1)},
 			},

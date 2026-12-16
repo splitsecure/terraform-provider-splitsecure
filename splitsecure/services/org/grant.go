@@ -67,7 +67,7 @@ func (r *grantResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 			},
 			"grantee_s2r": schema.StringAttribute{
 				Required:      true,
-				Description:   "s2r URI of the principal receiving access: a user, service account, or group.",
+				Description:   "s2r URI of the principal receiving access: a user, service account, or group, or the org s2r for an org-wide grant (everyone_grantee_s2r of splitsecure_organization).",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
