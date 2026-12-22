@@ -32,6 +32,6 @@ resource "splitsecure_grant" "sre_use" {
 
 ### Required
 
-- `grantee_s2r` (String) s2r URI of the principal receiving access: a user, service account, or group.
+- `grantee_s2r` (String) s2r URI of the principal receiving access: a user, service account, or group, or the org s2r for an org-wide grant (everyone_grantee_s2r of splitsecure_organization).
 - `resource_s2r` (String) s2r URI of the resource being shared.
 - `tier` (String) Access tier. One of: view, use, edit.

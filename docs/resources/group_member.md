@@ -3,13 +3,13 @@
 page_title: "splitsecure_group_member Resource - SplitSecure"
 subcategory: ""
 description: |-
-  One member of a locally-managed group. Import with group_s2r/member, where both are full s2rs. SCIM and system groups are refused.
+  One member of a locally-managed group. Import with group_s2r/member, where both are full s2rs. SCIM groups are refused.
   Choosing a resource: this resource is additive. It adds and removes only its own member and leaves every other member alone. Use the members attribute of splitsecure_group instead to own the whole member set. Never use both on the same group.
 ---
 
 # splitsecure_group_member (Resource)
 
-One member of a locally-managed group. Import with group_s2r/member, where both are full s2rs. SCIM and system groups are refused.
+One member of a locally-managed group. Import with group_s2r/member, where both are full s2rs. SCIM groups are refused.
 
 Choosing a resource: this resource is additive. It adds and removes only its own member and leaves every other member alone. Use the members attribute of splitsecure_group instead to own the whole member set. Never use both on the same group.
 

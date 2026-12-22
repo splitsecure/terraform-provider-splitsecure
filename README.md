@@ -13,6 +13,8 @@ Terraform provider for SplitSecure. It signs in as a service account and creates
 - `splitsecure_group` and `splitsecure_group_member`: a local group of principals, and one member of it.
 - `splitsecure_grant`: a grant on an org resource.
 
+An org-wide (Everyone) grant names the org itself as the grantee and reaches every active member. Read the grantee from `everyone_grantee_s2r` of the `splitsecure_organization` data source. `everyone_group_s2r` is deprecated and holds the same value.
+
 Data sources: `splitsecure_vault`, `splitsecure_organization`, `splitsecure_principal`, `splitsecure_org_member` and `splitsecure_group`.
 
 The reference docs are in [`docs/`](./docs). `make docs` generates them with `tfplugindocs`.

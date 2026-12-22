@@ -24,11 +24,11 @@ resource "splitsecure_vault_folder" "runbooks" {
   name     = "runbooks"
 }
 
-# Everyone in the org can see the folder.
+# Every active member of the org can see the folder. An org-wide grant names the org itself.
 resource "splitsecure_vault_grant" "everyone_view" {
   vault_id = data.splitsecure_vault.platform.id
   node_id  = splitsecure_vault_folder.runbooks.id
-  grantee  = data.splitsecure_organization.current.everyone_group_s2r
+  grantee  = data.splitsecure_organization.current.everyone_grantee_s2r
   tier     = "view"
 }
 ```
@@ -38,6 +38,7 @@ resource "splitsecure_vault_grant" "everyone_view" {
 
 ### Read-Only
 
-- `everyone_group_s2r` (String) S2R of the org's system Everyone group -- the grantee to use for org-wide grants. System groups are NOT returned by group listings (including the splitsecure_group data source); this attribute is the way to obtain it.
+- `everyone_grantee_s2r` (String) Grantee s2r for an org-wide (Everyone) grant. It is the org's own s2r, the same value as id. A grant to it reaches every active member of the org.
+- `everyone_group_s2r` (String, Deprecated) Use everyone_grantee_s2r instead. The org no longer has an Everyone group, so this holds the org's own s2r, the same value as everyone_grantee_s2r.
 - `id` (String) Org s2r URI.
 - `name` (String) Human-readable organization name.

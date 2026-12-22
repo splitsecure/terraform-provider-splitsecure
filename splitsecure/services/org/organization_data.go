@@ -16,19 +16,17 @@ import (
 
 var _ datasource.DataSource = (*organizationDataSource)(nil)
 
-var (
-	errEmptyOrganization  = errors.New("GetOrganization returned an empty organization")
-	errEmptyEveryoneGroup = errors.New("GetOrganization returned an empty everyone_group_s2r")
-)
+var errEmptyOrganization = errors.New("GetOrganization returned an empty organization")
 
 type organizationDataSource struct {
 	client *client.Client
 }
 
 type organizationDataSourceModel struct {
-	ID               types.String `tfsdk:"id"`
-	Name             types.String `tfsdk:"name"`
-	EveryoneGroupS2R types.String `tfsdk:"everyone_group_s2r"`
+	ID                 types.String `tfsdk:"id"`
+	Name               types.String `tfsdk:"name"`
+	EveryoneGranteeS2R types.String `tfsdk:"everyone_grantee_s2r"`
+	EveryoneGroupS2R   types.String `tfsdk:"everyone_group_s2r"`
 }
 
 // NewOrganizationDataSource returns a factory for the
@@ -57,11 +55,16 @@ func (d *organizationDataSource) Schema(_ context.Context, _ datasource.SchemaRe
 				Computed:    true,
 				Description: "Human-readable organization name.",
 			},
+			"everyone_grantee_s2r": schema.StringAttribute{
+				Computed: true,
+				Description: "Grantee s2r for an org-wide (Everyone) grant. It is the org's own s2r, the same value as id. " +
+					"A grant to it reaches every active member of the org.",
+			},
 			"everyone_group_s2r": schema.StringAttribute{
 				Computed: true,
-				Description: "S2R of the org's system Everyone group -- the grantee to use for org-wide grants. " +
-					"System groups are NOT returned by group listings (including the splitsecure_group data source); " +
-					"this attribute is the way to obtain it.",
+				Description: "Use everyone_grantee_s2r instead. The org no longer has an Everyone group, so this holds the org's own s2r, " +
+					"the same value as everyone_grantee_s2r.",
+				DeprecationMessage: "The org no longer has an Everyone group. An org-wide grant names the org itself: use everyone_grantee_s2r, which holds the same value.",
 			},
 		},
 	}
@@ -83,16 +86,18 @@ func (d *organizationDataSource) Read(ctx context.Context, _ datasource.ReadRequ
 
 		return
 	}
-	if o.GetEveryoneGroupS2R() == "" {
-		resp.Diagnostics.AddError("Reading organization", fmt.Errorf("%w for %s", errEmptyEveryoneGroup, d.client.OrgS2R).Error())
 
-		return
+	// The server returns the canonical org s2r as id, and grantee checks accept only that spelling, so prefer it to the configured org_s2r.
+	orgS2R := o.GetId()
+	if orgS2R == "" {
+		orgS2R = d.client.OrgS2R
 	}
 
 	state := organizationDataSourceModel{
-		ID:               types.StringValue(o.GetId()),
-		Name:             types.StringValue(o.GetName()),
-		EveryoneGroupS2R: types.StringValue(o.GetEveryoneGroupS2R()),
+		ID:                 types.StringValue(orgS2R),
+		Name:               types.StringValue(o.GetName()),
+		EveryoneGranteeS2R: types.StringValue(orgS2R),
+		EveryoneGroupS2R:   types.StringValue(orgS2R),
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }

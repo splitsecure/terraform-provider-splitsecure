@@ -3,13 +3,13 @@
 page_title: "splitsecure_vault_grant Resource - SplitSecure"
 subcategory: ""
 description: |-
-  Grant of one grantee on a vault folder or record. Import with vault_id/node_id/idp_id/grantee, where grantee is the full s2r of the principal or group. Leave idp_id empty for a deployment directory grant, as in v/n//s2r:us:user:x.
+  Grant of one grantee on a vault folder or record. Import with vault_id/node_id/idp_id/grantee, where grantee is the full s2r of the principal, group or org. Leave idp_id empty for a deployment directory grant, as in v/n//s2r:us:user:x.
   Choosing a resource: this resource is additive. It adds, changes and removes only its own grant and leaves every other grant on the node alone. Use splitsecure_vault_node_grants instead to own every direct grant on the node. Never use both on the same node.
 ---
 
 # splitsecure_vault_grant (Resource)
 
-Grant of one grantee on a vault folder or record. Import with vault_id/node_id/idp_id/grantee, where grantee is the full s2r of the principal or group. Leave idp_id empty for a deployment directory grant, as in v/n//s2r:us:user:x.
+Grant of one grantee on a vault folder or record. Import with vault_id/node_id/idp_id/grantee, where grantee is the full s2r of the principal, group or org. Leave idp_id empty for a deployment directory grant, as in v/n//s2r:us:user:x.
 
 Choosing a resource: this resource is additive. It adds, changes and removes only its own grant and leaves every other grant on the node alone. Use splitsecure_vault_node_grants instead to own every direct grant on the node. Never use both on the same node.
 
@@ -171,7 +171,7 @@ resource "splitsecure_vault_grant" "app_use" {
 
 ### Required
 
-- `grantee` (String) Full s2r of the principal, service account or group to grant to. Changing it replaces the resource.
+- `grantee` (String) Full s2r of the principal, service account or group to grant to, or the org s2r for an org-wide grant (everyone_grantee_s2r of splitsecure_organization). Changing it replaces the resource.
 - `node_id` (String) Node id of the folder or record to grant on. A record's id is its node id. Changing it replaces the resource.
 - `tier` (String) Access tier, one of: view, use, edit. Changing it updates the grant in place.
 - `vault_id` (String) Vault the node is in. Changing it replaces the resource.
